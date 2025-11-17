@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useState } from 'react';
 import CatFactComponent from '../components/CatFactComponent';
 import ErrorComponent from '../components/ErrorComponent';
@@ -32,28 +32,44 @@ function HomePage() {
   };
 
   const handleLogout = () => {
-    // Диспатчим logout action из authSlice
-    // В реальном приложении также нужно очистить токен из localStorage и т.п.
+    // В реальном приложении здесь бы был dispatch logout action
+    // и очистка токена из localStorage и т.п.
     navigate('/login');
   };
 
   return (
-    <div>
-      <h1>Главная страница</h1>
-      {isAuthenticated ? (
-        <div>
-          <p>Привет, {user.email}!</p>
-          <button onClick={handleLogout}>Выйти</button>
+    <div className="container mt-4">
+      <div className="row">
+        <div className="col-12">
+          <h1 className="mb-4">Главная страница</h1>
+          {isAuthenticated ? (
+            <div className="alert alert-info">
+              <p>Привет, {user.email}!</p>
+              <button onClick={handleLogout} className="btn btn-outline-secondary">Выйти</button>
+            </div>
+          ) : (
+            <div className="alert alert-warning">
+              <p>Вы не авторизованы. <Link to="/login" className="alert-link">Войти</Link> или <Link to="/register" className="alert-link">Зарегистрироваться</Link></p>
+            </div>
+          )}
+          <div className="card mb-4">
+            <div className="card-header">
+              <h2>Интересный факт о кошках</h2>
+            </div>
+            <div className="card-body">
+              <button
+                onClick={fetchFact}
+                disabled={loading}
+                className="btn btn-primary mb-3"
+              >
+                {loading ? 'Загружаем...' : 'Получить факт'}
+              </button>
+              {error && <ErrorComponent errorMessage={error} />}
+              {fact && <CatFactComponent fact={fact} />}
+            </div>
+          </div>
         </div>
-      ) : (
-        <p>Вы не авторизованы. <a href="/login">Войти</a> или <a href="/register">Зарегистрироваться</a></p>
-      )}
-      <h2>Интересный факт о кошках</h2>
-      <button onClick={fetchFact} disabled={loading}>
-        {loading ? 'Загружаем...' : 'Получить факт'}
-      </button>
-      {error && <ErrorComponent errorMessage={error} />}
-      {fact && <CatFactComponent fact={fact} />}
+      </div>
     </div>
   );
 }
